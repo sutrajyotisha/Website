@@ -209,70 +209,195 @@ function mobileMenu() {
    CONSULTATION FORM
 ========================================================== */
 
-const consultationForm = document.getElementById("consultationForm");
+document.addEventListener("DOMContentLoaded", function () {
 
-if (consultationForm) {
+    const consultationForm =
+        document.getElementById("consultationForm");
 
-    consultationForm.addEventListener("submit", function (e) {
+    if (!consultationForm) {
+        return;
+    }
+
+    const submitButton =
+        consultationForm.querySelector(".submit-btn");
+
+    const formMessage =
+        document.getElementById("form-message");
+
+    const whatsappButton =
+        document.getElementById("whatsapp-confirm-btn");
+
+
+    consultationForm.addEventListener("submit", async function (e) {
 
         e.preventDefault();
+        e.stopPropagation();
 
-        const submitButton = this.querySelector(".submit-btn");
+        console.log("Consultation form submitted");
 
-        submitButton.innerHTML = "Sending...";
+
+        /* Make sure browser validation has passed */
+        if (!consultationForm.checkValidity()) {
+            consultationForm.reportValidity();
+            return;
+        }
+
 
         submitButton.disabled = true;
+        submitButton.textContent = "Sending...";
 
-        emailjs.sendForm(
-    
-            "service_wz4wj5p",
-            "template_6eolqbx",
-            this
 
-        )
+        /* Collect form data */
+        const formData = new FormData(consultationForm);
 
-        .then(() => {
+        const name =
+            formData.get("name") || "";
 
-    
-            return emailjs.sendForm(
-        
+        const mobile =
+            formData.get("mobile") || "";
+
+        const email =
+            formData.get("email") || "";
+
+        const dob =
+            formData.get("dob") || "";
+
+        const birthtime =
+            formData.get("birthtime") || "";
+
+        const birthplace =
+            formData.get("birthplace") || "";
+
+        const service =
+            formData.get("service") || "";
+
+        const language =
+            formData.get("language") || "";
+
+        const contact =
+            formData.get("contact") || "";
+
+        const message =
+            formData.get("message") || "";
+
+
+        /* ======================================================
+           WHATSAPP LINK
+        ====================================================== */
+
+        const whatsappText =
+`Hello Dr. Parikshit,
+
+I have submitted a consultation request through your website.
+
+Name: ${name}
+Mobile: ${mobile}
+Email: ${email}
+Date of Birth: ${dob}
+Birth Time: ${birthtime}
+Birth Place: ${birthplace}
+Service: ${service}
+Preferred Language: ${language}
+Preferred Contact: ${contact}
+
+Concern:
+${message}
+
+I would like to confirm my consultation slot.`;
+
+        const whatsappURL =
+            "https://wa.me/917517315159?text=" +
+            encodeURIComponent(whatsappText);
+
+
+        /* Set WhatsApp confirmation button */
+        if (whatsappButton) {
+            whatsappButton.href = whatsappURL;
+        }
+
+
+        /* ======================================================
+           EMAILJS
+        ====================================================== */
+
+        try {
+
+            if (
+                typeof emailjs === "undefined" ||
+                typeof emailjs.sendForm !== "function"
+            ) {
+                throw new Error(
+                    "EmailJS library is not loaded."
+                );
+            }
+
+
+            console.log("Sending consultation through EmailJS...");
+
+
+            await emailjs.sendForm(
                 "service_wz4wj5p",
-                "template_21pe93p",
-                this
+                "template_6eolqbx",
+                consultationForm
             );
 
-})
 
-        .then(() => {
+            console.log("EmailJS submission successful");
 
-            document.getElementById("form-message").style.display = "block";
 
-            consultationForm.reset();
+            /* Show success */
+            formMessage.style.display = "block";
 
-            submitButton.innerHTML = "Book Consultation";
 
-            submitButton.disabled = false;
+            /* Hide form fields */
+            consultationForm
+                .querySelectorAll(
+                    ".form-group, .checkbox-group, .submit-btn"
+                )
+                .forEach(function (element) {
+                    element.style.display = "none";
+                });
 
-            document.getElementById("form-message").scrollIntoView({
 
-                behavior: "smooth"
-
+            formMessage.scrollIntoView({
+                behavior: "smooth",
+                block: "center"
             });
 
-        })
 
-        .catch((error) => {
+        } catch (error) {
 
-            alert("Something went wrong.\nPlease try again.");
+            console.error(
+                "EmailJS Error:",
+                error
+            );
 
-            console.error(error);
 
-            submitButton.innerHTML = "Book Consultation";
+            /*
+             * IMPORTANT:
+             * Even if EmailJS fails, don't leave the
+             * user thinking the button is broken.
+             */
 
             submitButton.disabled = false;
+            submitButton.textContent = "Book Consultation";
 
-        });
+
+            alert(
+                "Your request could not be sent by email.\n\n" +
+                "Please click OK to continue to WhatsApp and confirm your consultation."
+            );
+
+
+            /*
+             * Open WhatsApp after EmailJS failure
+             */
+            window.open(
+                whatsappURL,
+                "_blank"
+            );
+        }
 
     });
 
-}
+});
