@@ -54,24 +54,40 @@ function smoothScrolling() {
 
         link.addEventListener("click", (event) => {
 
-            const target = document.querySelector(link.getAttribute("href"));
+            const target =
+                document.querySelector(link.getAttribute("href"));
 
             if (!target) return;
 
             event.preventDefault();
 
-            target.scrollIntoView({
 
+            /* Fast consultation navigation */
+
+            if (link.id === "hero-consultation-btn") {
+
+                target.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                });
+
+                return;
+            }
+
+
+            /* Normal navigation */
+
+            target.scrollIntoView({
                 behavior: "smooth",
                 block: "start"
-
             });
 
         });
 
     });
 
-}/* ==========================================================
+}
+/* ==========================================================
    ACTIVE NAVIGATION
 ========================================================== */
 
@@ -140,27 +156,28 @@ function navbarOnScroll() {
 
 function revealOnScroll() {
 
-    const sections = document.querySelectorAll("section");
+    const sections =
+        document.querySelectorAll("section");
 
-    const observer = new IntersectionObserver((entries) => {
+    const observer =
+        new IntersectionObserver((entries) => {
 
-        entries.forEach(entry => {
+            entries.forEach(entry => {
 
-            if (entry.isIntersecting) {
+                if (entry.isIntersecting) {
 
-                entry.target.classList.add("show");
+                    entry.target.classList.add("show");
 
-                observer.unobserve(entry.target);
+                    observer.unobserve(entry.target);
 
-            }
+                }
 
+            });
+
+        }, {
+            threshold: 0.05
         });
 
-    }, {
-
-        threshold: 0.15
-
-    });
 
     sections.forEach(section => {
 
@@ -170,7 +187,8 @@ function revealOnScroll() {
 
     });
 
-}/* ==========================================================
+}
+/* ==========================================================
    MOBILE MENU
 ========================================================== */
 
