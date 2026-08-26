@@ -1496,26 +1496,18 @@ section{
    15. REVEAL ANIMATION
 ========================================================== */
 
-.reveal{
-
-    opacity:0;
-
-    transform:translateY(60px);
+.reveal {
+    opacity: 0;
+    transform: translateY(20px);
 
     transition:
-
-    opacity .9s ease,
-
-    transform .9s ease;
-
+        opacity .35s ease,
+        transform .35s ease;
 }
 
-.reveal.show{
-
-    opacity:1;
-
-    transform:translateY(0);
-
+.reveal.show {
+    opacity: 1;
+    transform: translateY(0);
 }
 
 
